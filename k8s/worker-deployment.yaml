@@ -1,0 +1,23 @@
+# k8s/worker-deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: celery-worker
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: worker
+  template:
+    metadata:
+      labels:
+        app: worker
+    spec:
+      containers:
+      - name: worker
+        image: gcr.io/YOUR_PROJECT/job-scheduler:latest
+        # Concurrency 10 means one pod handles 10 threads
+        command: ["celery", "-A", "app.celery_config", "worker", "--loglevel=info", "--concurrency=10"]
+        env:
+        - name: REDIS_URL
+          value: "redis://redis-service:6379/0"

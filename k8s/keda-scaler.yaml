@@ -1,0 +1,16 @@
+# k8s/keda-scaler.yaml
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: celery-scaled-object
+spec:
+  scaleTargetRef:
+    name: celery-worker
+  minReplicaCount: 1
+  maxReplicaCount: 50
+  triggers:
+  - type: redis
+    metadata:
+      address: redis-service:6379
+      listName: celery  # Default celery list name
+      listLength: "20"  # Scale up if more than 20 items in queue
